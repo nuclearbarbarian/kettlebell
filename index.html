@@ -740,6 +740,16 @@ body {
     </div>
 
     <div class="settings-section">
+      <h3>Cloud Sync</h3>
+      <div class="settings-row">
+        <label>GitHub Token</label>
+        <input type="password" id="settingsToken" placeholder="ghp_..." onchange="updateToken()" style="font-family:var(--font-mono);font-size:12px;width:160px;padding:var(--space-xs) var(--space-sm);border:1px solid var(--color-gray-30);background:var(--color-paper);">
+      </div>
+      <div class="setup-hint" style="margin-bottom:var(--space-sm);">Gist sync lets data travel between devices. <a href="https://github.com/settings/tokens/new?scopes=gist&description=kettlebell-sync" target="_blank" style="color:var(--color-blue);">Create token</a> (gist scope only).</div>
+      <button class="btn btn-outline btn-block" onclick="forceSyncFromGist()" style="margin-bottom:var(--space-sm);">Pull from Gist</button>
+    </div>
+
+    <div class="settings-section">
       <h3>Data</h3>
       <button class="btn btn-outline btn-block" onclick="exportData()" style="margin-bottom:var(--space-sm);">Export Data</button>
       <button class="btn btn-outline btn-block" onclick="document.getElementById('importFile').click()" style="margin-bottom:var(--space-sm);">Import Data</button>
@@ -774,6 +784,9 @@ function localDateStr(d) {
     String(d.getDate()).padStart(2, '0');
 }
 
+const GIST_ID = '9dc2b1da1d2bb725c4381c5831421aeb';
+const GIST_FILE = 'kettlebell-data.json';
+
 const DEFAULTS = {
   kettlebellWeight: 53,
   unit: 'lbs',
@@ -807,6 +820,66 @@ function loadState() {
 function saveState() {
   state.lastSaved = new Date().toISOString();
   localStorage.setItem('kettlebell_state', JSON.stringify(state));
+  syncToGist();
+}
+
+function getToken() {
+  return localStorage.getItem('kettlebell_gist_token') || '';
+}
+
+function syncToGist() {
+  const token = getToken();
+  if (!token) return;
+  const body = { files: {} };
+  body.files[GIST_FILE] = { content: JSON.stringify(state, null, 2) };
+  fetch('https://api.github.com/gists/' + GIST_ID, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).catch(() => {});
+}
+
+function loadFromGist() {
+  const token = getToken();
+  if (!token) return Promise.resolve(null);
+  return fetch('https://api.github.com/gists/' + GIST_ID, {
+    headers: { Authorization: 'Bearer ' + token },
+  })
+    .then(r => r.ok ? r.json() : null)
+    .then(gist => {
+      if (!gist || !gist.files[GIST_FILE]) return null;
+      return JSON.parse(gist.files[GIST_FILE].content);
+    })
+    .catch(() => null);
+}
+
+function forceSyncFromGist() {
+  const token = getToken();
+  if (!token) { alert('Enter a GitHub token first.'); return; }
+  loadFromGist().then(data => {
+    if (!data) { alert('Could not load from Gist.'); return; }
+    if (!data.completedWorkouts || !Array.isArray(data.completedWorkouts)) {
+      alert('Gist data is invalid.'); return;
+    }
+    if (!confirm('Replace local data with Gist data?')) return;
+    state = { ...freshDefaults(), ...data };
+    saveState();
+    if (state.setup) {
+      document.getElementById('mainNav').style.display = 'flex';
+      showScreen('workout');
+      initWorkout();
+    }
+  });
+}
+
+function updateToken() {
+  const token = document.getElementById('settingsToken').value.trim();
+  if (token) {
+    localStorage.setItem('kettlebell_gist_token', token);
+    syncToGist();
+  } else {
+    localStorage.removeItem('kettlebell_gist_token');
+  }
 }
 
 function showScreen(name) {
@@ -1106,6 +1179,8 @@ function deleteWorkout(dateStr, indexInDay) {
 function populateSettings() {
   document.getElementById('settingsWeight').value = state.kettlebellWeight;
   document.getElementById('settingsUnit').value = state.unit;
+  const token = getToken();
+  document.getElementById('settingsToken').value = token;
 }
 
 function updateWeight() {
@@ -1175,12 +1250,26 @@ function resetData() {
 }
 
 /* ── Init ── */
+function boot() {
+  if (state.setup) {
+    document.getElementById('mainNav').style.display = 'flex';
+    document.getElementById('setupScreen').classList.remove('active');
+    showScreen('workout');
+    initWorkout();
+  }
+}
+
 loadState();
-if (state.setup) {
-  document.getElementById('mainNav').style.display = 'flex';
-  document.getElementById('setupScreen').classList.remove('active');
-  showScreen('workout');
-  initWorkout();
+if (!state.setup && getToken()) {
+  loadFromGist().then(data => {
+    if (data && data.setup) {
+      state = { ...freshDefaults(), ...data };
+      localStorage.setItem('kettlebell_state', JSON.stringify(state));
+    }
+    boot();
+  });
+} else {
+  boot();
 }
 </script>
 </body>
