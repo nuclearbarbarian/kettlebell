@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>10,000 Swings</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --color-ink: #1A1A1A;
+  --color-newsprint: #F5F2E8;
+  --color-paper: #FDFCF9;
+  --color-warm-gray: #9C9788;
+  --color-blue: #2B4B6F;
+  --color-red: #8B2B2B;
+  --color-yellow: #C4A035;
+  --color-green: #3D5C3D;
+  --color-gray-90: #2D2D2D;
+  --color-gray-70: #5C5C5C;
+  --color-gray-50: #8A8A8A;
+  --color-gray-30: #B8B8B8;
+  --color-gray-15: #DCDCDC;
+
+  --font-serif: 'Source Serif 4', 'Charter', 'Georgia', serif;
+  --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+
+  --space-xs: 6px;
+  --space-sm: 12px;
+  --space-md: 18px;
+  --space-lg: 24px;
+  --space-xl: 36px;
+  --space-2xl: 48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-serif);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--color-ink);
+  background: var(--color-newsprint);
+}
+
+.container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: var(--space-lg);
+}
+
+/* ── Header ── */
+.app-header {
+  text-align: center;
+  border-top: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-ink);
+  padding: var(--space-md) 0;
+  margin-bottom: var(--space-lg);
+}
+
+.app-header h1 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+
+.app-header .subtitle {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-warm-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* ── Navigation ── */
+#mainNav {
+  display: none;
+  justify-content: center;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  border-bottom: 1px solid var(--color-gray-15);
+  padding-bottom: var(--space-sm);
+}
+
+#mainNav button {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--color-warm-gray);
+  padding: var(--space-xs) var(--space-sm);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+#mainNav button:hover {
+  color: var(--color-ink);
+}
+
+#mainNav button.active {
+  color: var(--color-ink);
+  border-color: var(--color-ink);
+}
+
+/* ── Screens ── */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ── Setup ── */
+#setupScreen {
+  max-width: 400px;
+  margin: var(--space-2xl) auto;
+}
+
+#setupScreen h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: var(--space-lg);
+  text-align: center;
+}
+
+.setup-field {
+  margin-bottom: var(--space-lg);
+}
+
+.setup-field label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-warm-gray);
+  margin-bottom: var(--space-xs);
+}
+
+.setup-field input, .setup-field select {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-gray-30);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.setup-field input:focus, .setup-field select:focus {
+  outline: none;
+  border-color: var(--color-ink);
+}
+
+.setup-hint {
+  font-size: 12px;
+  color: var(--color-warm-gray);
+  font-style: italic;
+  margin-top: 4px;
+}
+
+/* ── Buttons ── */
+.btn {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: var(--space-sm) var(--space-lg);
+  border: 1px solid var(--color-ink);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-primary {
+  background: var(--color-ink);
+  color: var(--color-newsprint);
+}
+
+.btn-primary:hover {
+  background: var(--color-gray-90);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.btn-outline:hover {
+  background: var(--color-ink);
+  color: var(--color-newsprint);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-block {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+/* ── Workout Screen ── */
+.exercise-picker {
+  display: flex;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.exercise-picker button {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--color-gray-30);
+  background: var(--color-paper);
+  color: var(--color-warm-gray);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.exercise-picker button:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.exercise-picker button.selected-press {
+  border-color: var(--color-blue);
+  background: var(--color-blue);
+  color: var(--color-newsprint);
+}
+
+.exercise-picker button.selected-chin {
+  border-color: var(--color-red);
+  background: var(--color-red);
+  color: var(--color-newsprint);
+}
+
+.workout-tally {
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid var(--color-gray-15);
+  background: var(--color-paper);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.tally-item {
+  text-align: center;
+}
+
+.tally-number {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+  display: block;
+}
+
+.tally-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-warm-gray);
+}
+
+.cluster {
+  background: var(--color-paper);
+  border: 1px solid var(--color-gray-15);
+  margin-bottom: var(--space-md);
+}
+
+.cluster-header {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-gray-15);
+  background: var(--color-newsprint);
+}
+
+.cluster-row {
+  display: flex;
+  align-items: center;
+  padding: var(--space-xs) var(--space-sm);
+  border-bottom: 1px solid var(--color-gray-15);
+  gap: var(--space-sm);
+}
+
+.cluster-row:last-child {
+  border-bottom: none;
+}
+
+.cluster-row.checked {
+  opacity: 0.45;
+}
+
+.cluster-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-green);
+  cursor: pointer;
+}
+
+.set-info {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.set-swings {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.set-assistance {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--color-warm-gray);
+}
+
+.set-assistance.press {
+  color: var(--color-blue);
+}
+
+.set-assistance.chin {
+  color: var(--color-red);
+}
+
+.set-rest {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--color-warm-gray);
+  font-style: italic;
+}
+
+.workout-footer {
+  margin-top: var(--space-lg);
+  text-align: center;
+}
+
+.no-exercise-msg {
+  text-align: center;
+  color: var(--color-warm-gray);
+  font-style: italic;
+  padding: var(--space-2xl) 0;
+}
+
+/* ── Calendar Screen ── */
+.calendar-stats {
+  display: flex;
+  justify-content: space-between;
+  border: 1px solid var(--color-gray-15);
+  background: var(--color-paper);
+  padding: var(--space-sm) var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  display: block;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-warm-gray);
+}
+
+.calendar-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-sm);
+}
+
+.calendar-nav h3 {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.calendar-nav button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: none;
+  border: 1px solid var(--color-gray-30);
+  padding: 4px var(--space-sm);
+  cursor: pointer;
+  color: var(--color-ink);
+}
+
+.calendar-nav button:hover {
+  background: var(--color-ink);
+  color: var(--color-newsprint);
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border: 1px solid var(--color-gray-15);
+  background: var(--color-paper);
+}
+
+.calendar-dow {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--color-gray-15);
+  color: var(--color-warm-gray);
+  background: var(--color-newsprint);
+}
+
+.calendar-cell {
+  min-height: 52px;
+  padding: 4px;
+  border-bottom: 1px solid var(--color-gray-15);
+  border-right: 1px solid var(--color-gray-15);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  position: relative;
+  cursor: default;
+}
+
+.calendar-cell:nth-child(7n) {
+  border-right: none;
+}
+
+.calendar-cell.empty {
+  background: var(--color-newsprint);
+}
+
+.calendar-cell.today {
+  background: #efede5;
+}
+
+.calendar-cell.has-workout {
+  cursor: pointer;
+}
+
+.calendar-cell.has-workout:hover {
+  background: #eae7db;
+}
+
+.calendar-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.calendar-dot.press-dot {
+  background: var(--color-blue);
+}
+
+.calendar-dot.chin-dot {
+  background: var(--color-red);
+}
+
+.calendar-detail {
+  display: none;
+  background: var(--color-paper);
+  border: 1px solid var(--color-gray-15);
+  padding: var(--space-md);
+  margin-top: var(--space-sm);
+}
+
+.calendar-detail.visible {
+  display: block;
+}
+
+.detail-date {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: var(--space-xs);
+}
+
+.detail-exercise {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-xs);
+}
+
+.detail-exercise.press-label { color: var(--color-blue); }
+.detail-exercise.chin-label { color: var(--color-red); }
+
+.detail-stat {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-warm-gray);
+}
+
+/* ── Settings Screen ── */
+#settingsScreen {
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+#settingsScreen h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: var(--space-lg);
+}
+
+.settings-section {
+  margin-bottom: var(--space-xl);
+}
+
+.settings-section h3 {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-warm-gray);
+  margin-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-gray-15);
+  padding-bottom: var(--space-xs);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+}
+
+.settings-row label {
+  font-size: 14px;
+}
+
+.settings-row input {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  width: 100px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-gray-30);
+  background: var(--color-paper);
+  text-align: right;
+}
+
+.settings-row input:focus {
+  outline: none;
+  border-color: var(--color-ink);
+}
+
+.btn-danger {
+  background: var(--color-red);
+  color: var(--color-newsprint);
+  border-color: var(--color-red);
+}
+
+.btn-danger:hover {
+  opacity: 0.85;
+}
+
+.btn-sm {
+  padding: var(--space-xs) var(--space-sm);
+  font-size: 10px;
+}
+
+.delete-btn {
+  background: transparent;
+  color: var(--color-red);
+  border-color: var(--color-red);
+  margin-top: var(--space-sm);
+}
+
+.delete-btn:hover {
+  background: var(--color-red);
+  color: var(--color-newsprint);
+}
+
+.workout-weight {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-warm-gray);
+  margin-bottom: var(--space-md);
+}
+
+.settings-field select {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  padding: var(--space-xs) var(--space-sm);
+  border: 1px solid var(--color-gray-30);
+  background: var(--color-paper);
+  width: 100px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .container { padding: var(--space-md); }
+  .app-header h1 { font-size: 20px; }
+  .workout-tally { flex-wrap: wrap; gap: var(--space-sm); }
+  .tally-item { flex: 1; min-width: 80px; }
+  .calendar-cell { min-height: 44px; }
+  .calendar-stats { flex-wrap: wrap; gap: var(--space-sm); }
+  .stat-item { flex: 1; min-width: 80px; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="app-header">
+    <h1>10,000 Swings</h1>
+    <span class="subtitle">Kettlebell Training Log</span>
+  </header>
+
+  <nav id="mainNav">
+    <button onclick="showScreen('workout')" id="navWorkout">Workout</button>
+    <button onclick="showScreen('calendar')" id="navCalendar">Calendar</button>
+    <button onclick="showScreen('settings')" id="navSettings">Settings</button>
+  </nav>
+
+  <!-- ════ Setup Screen ════ -->
+  <div id="setupScreen" class="screen active">
+    <h2>Setup</h2>
+    <div class="setup-field">
+      <label for="setupWeight">Kettlebell Weight</label>
+      <input type="number" id="setupWeight" min="1" max="200" placeholder="53">
+      <div class="setup-hint">Men: 53 lbs (24 kg). Women: 35 lbs (16 kg).</div>
+    </div>
+    <div class="setup-field">
+      <label for="setupUnit">Unit</label>
+      <select id="setupUnit">
+        <option value="lbs">Pounds (lbs)</option>
+        <option value="kg">Kilograms (kg)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="completeSetup()">Begin</button>
+  </div>
+
+  <!-- ════ Workout Screen ════ -->
+  <div id="workoutScreen" class="screen">
+    <div class="exercise-picker">
+      <button id="pickPress" onclick="selectExercise('press')">Press</button>
+      <button id="pickChin" onclick="selectExercise('chin')">Chin</button>
+    </div>
+
+    <div class="workout-weight" id="workoutWeight"></div>
+
+    <div class="workout-tally">
+      <div class="tally-item">
+        <span class="tally-number" id="tallySwings">0</span>
+        <span class="tally-label" id="tallySwingsLabel"></span>
+      </div>
+      <div class="tally-item">
+        <span class="tally-number" id="tallyReps">0</span>
+        <span class="tally-label" id="tallyRepsLabel"></span>
+      </div>
+      <div class="tally-item">
+        <span class="tally-number" id="tallyClusters">0</span>
+        <span class="tally-label" id="tallyClustersLabel"></span>
+      </div>
+    </div>
+
+    <div id="clusterContainer"></div>
+
+    <div class="workout-footer">
+      <button class="btn btn-primary btn-block" id="logWorkoutBtn" onclick="logWorkout()" disabled>
+        Log Workout
+      </button>
+    </div>
+  </div>
+
+  <!-- ════ Calendar Screen ════ -->
+  <div id="calendarScreen" class="screen">
+    <div class="calendar-stats">
+      <div class="stat-item">
+        <span class="stat-number" id="statWorkouts">0</span>
+        <span class="stat-label">Workouts</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="statSwings">0</span>
+        <span class="stat-label">Total Swings</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="statPresses">0</span>
+        <span class="stat-label">Press Days</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number" id="statChins">0</span>
+        <span class="stat-label">Chin Days</span>
+      </div>
+    </div>
+
+    <div class="calendar-nav">
+      <button onclick="calNavPrev()">&#8592; Prev</button>
+      <h3 id="calMonthLabel"></h3>
+      <button onclick="calNavNext()">Next &#8594;</button>
+    </div>
+
+    <div id="calendarGrid" class="calendar-grid"></div>
+    <div id="calendarDetail" class="calendar-detail"></div>
+  </div>
+
+  <!-- ════ Settings Screen ════ -->
+  <div id="settingsScreen" class="screen">
+    <h2>Settings</h2>
+
+    <div class="settings-section">
+      <h3>Kettlebell</h3>
+      <div class="settings-row">
+        <label>Weight</label>
+        <input type="number" id="settingsWeight" min="1" max="200" onchange="updateWeight()">
+      </div>
+      <div class="settings-row">
+        <label>Unit</label>
+        <select id="settingsUnit" onchange="updateUnit()" class="settings-field">
+          <option value="lbs">lbs</option>
+          <option value="kg">kg</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h3>Data</h3>
+      <button class="btn btn-outline btn-block" onclick="exportData()" style="margin-bottom:var(--space-sm);">Export Data</button>
+      <button class="btn btn-outline btn-block" onclick="document.getElementById('importFile').click()" style="margin-bottom:var(--space-sm);">Import Data</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+      <button class="btn btn-danger btn-block" onclick="resetData()">Reset All Data</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CLUSTER_SETS = [
+  { swings: 10, assistanceReps: 1, rest: '30–60s rest' },
+  { swings: 15, assistanceReps: 2, rest: '30–60s rest' },
+  { swings: 25, assistanceReps: 3, rest: '30–60s rest' },
+  { swings: 50, assistanceReps: 0, rest: '3+ min rest' },
+];
+const CLUSTERS_PER_WORKOUT = 5;
+const SETS_PER_WORKOUT = CLUSTERS_PER_WORKOUT * CLUSTER_SETS.length;
+const TOTAL_SWINGS = CLUSTER_SETS.reduce((s, c) => s + c.swings, 0) * CLUSTERS_PER_WORKOUT;
+const TOTAL_ASSISTANCE = CLUSTER_SETS.reduce((s, c) => s + c.assistanceReps, 0) * CLUSTERS_PER_WORKOUT;
+
+const EXERCISES = {
+  press: { label: 'Press', cssClass: 'press', dotClass: 'press-dot', labelClass: 'press-label', selectedClass: 'selected-press' },
+  chin:  { label: 'Chin',  cssClass: 'chin',  dotClass: 'chin-dot',  labelClass: 'chin-label',  selectedClass: 'selected-chin' },
+};
+
+function localDateStr(d) {
+  if (!d) d = new Date();
+  return d.getFullYear() + '-' +
+    String(d.getMonth() + 1).padStart(2, '0') + '-' +
+    String(d.getDate()).padStart(2, '0');
+}
+
+const DEFAULTS = {
+  kettlebellWeight: 53,
+  unit: 'lbs',
+  completedWorkouts: [],
+  setup: false,
+  lastSaved: null,
+};
+
+function freshDefaults() {
+  return { ...DEFAULTS, completedWorkouts: [] };
+}
+
+let state = freshDefaults();
+let currentExercise = null;
+let setChecks = [];
+let calViewYear = new Date().getFullYear();
+let calViewMonth = new Date().getMonth();
+
+function loadState() {
+  const raw = localStorage.getItem('kettlebell_state');
+  if (raw) {
+    try {
+      const saved = JSON.parse(raw);
+      state = { ...freshDefaults(), ...saved };
+    } catch (e) {
+      state = freshDefaults();
+    }
+  }
+}
+
+function saveState() {
+  state.lastSaved = new Date().toISOString();
+  localStorage.setItem('kettlebell_state', JSON.stringify(state));
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('#mainNav button').forEach(b => b.classList.remove('active'));
+  document.getElementById(name + 'Screen').classList.add('active');
+  const navBtn = document.getElementById('nav' + name.charAt(0).toUpperCase() + name.slice(1));
+  if (navBtn) navBtn.classList.add('active');
+  if (name === 'calendar') renderCalendar();
+  if (name === 'settings') populateSettings();
+}
+
+function completeSetup() {
+  const w = parseInt(document.getElementById('setupWeight').value);
+  if (!w || w < 1) {
+    alert('Enter a kettlebell weight.');
+    return;
+  }
+  state.kettlebellWeight = w;
+  state.unit = document.getElementById('setupUnit').value;
+  state.setup = true;
+  saveState();
+  document.getElementById('mainNav').style.display = 'flex';
+  showScreen('workout');
+  initWorkout();
+}
+
+function initWorkout() {
+  currentExercise = null;
+  setChecks = new Array(SETS_PER_WORKOUT).fill(false);
+  Object.keys(EXERCISES).forEach(k => {
+    document.getElementById('pick' + EXERCISES[k].label).classList.remove(EXERCISES[k].selectedClass);
+  });
+  document.getElementById('workoutWeight').textContent =
+    state.kettlebellWeight + ' ' + state.unit + ' kettlebell';
+  document.getElementById('tallySwingsLabel').textContent = 'of ' + TOTAL_SWINGS + ' Swings';
+  document.getElementById('tallyRepsLabel').textContent = 'of ' + TOTAL_ASSISTANCE + ' Reps';
+  document.getElementById('tallyClustersLabel').textContent = 'of ' + CLUSTERS_PER_WORKOUT + ' Clusters';
+  renderClusters();
+  updateTally();
+}
+
+function selectExercise(ex) {
+  currentExercise = ex;
+  Object.keys(EXERCISES).forEach(k => {
+    const btn = document.getElementById('pick' + EXERCISES[k].label);
+    btn.classList.toggle(EXERCISES[k].selectedClass, k === ex);
+  });
+  renderClusters();
+}
+
+function renderClusters() {
+  const container = document.getElementById('clusterContainer');
+  container.innerHTML = '';
+
+  if (!currentExercise) {
+    container.innerHTML = '<p class="no-exercise-msg">Select an exercise to begin.</p>';
+    return;
+  }
+
+  for (let c = 0; c < CLUSTERS_PER_WORKOUT; c++) {
+    const div = document.createElement('div');
+    div.className = 'cluster';
+
+    let html = `<div class="cluster-header">Cluster ${c + 1} of ${CLUSTERS_PER_WORKOUT}</div>`;
+
+    for (let s = 0; s < CLUSTER_SETS.length; s++) {
+      const set = CLUSTER_SETS[s];
+      const idx = c * CLUSTER_SETS.length + s;
+      const checked = setChecks[idx];
+      const checkedClass = checked ? ' checked' : '';
+
+      let assistanceHtml = '';
+      if (set.assistanceReps > 0) {
+        const ex = EXERCISES[currentExercise];
+        assistanceHtml = `<span class="set-assistance ${ex.cssClass}">${set.assistanceReps} × ${ex.label}</span>`;
+      } else {
+        assistanceHtml = `<span class="set-rest">${set.rest}</span>`;
+      }
+
+      html += `
+        <div class="cluster-row${checkedClass}">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleSet(${idx})">
+          <div class="set-info">
+            <span class="set-swings">${set.swings} Swings</span>
+            ${assistanceHtml}
+          </div>
+        </div>`;
+    }
+
+    div.innerHTML = html;
+    container.appendChild(div);
+  }
+}
+
+function toggleSet(idx) {
+  setChecks[idx] = !setChecks[idx];
+  const rows = document.querySelectorAll('.cluster-row');
+  if (rows[idx]) {
+    rows[idx].classList.toggle('checked', setChecks[idx]);
+    rows[idx].querySelector('input[type="checkbox"]').checked = setChecks[idx];
+  }
+  updateTally();
+}
+
+let lastTally = { swings: 0, reps: 0 };
+
+function updateTally() {
+  let swings = 0;
+  let reps = 0;
+  let completedClusters = 0;
+  let checkedCount = 0;
+
+  for (let c = 0; c < CLUSTERS_PER_WORKOUT; c++) {
+    let clusterDone = true;
+    for (let s = 0; s < CLUSTER_SETS.length; s++) {
+      const idx = c * CLUSTER_SETS.length + s;
+      if (setChecks[idx]) {
+        swings += CLUSTER_SETS[s].swings;
+        reps += CLUSTER_SETS[s].assistanceReps;
+        checkedCount++;
+      } else {
+        clusterDone = false;
+      }
+    }
+    if (clusterDone) completedClusters++;
+  }
+
+  lastTally = { swings, reps };
+
+  document.getElementById('tallySwings').textContent = swings;
+  document.getElementById('tallyReps').textContent = reps;
+  document.getElementById('tallyClusters').textContent = completedClusters;
+
+  document.getElementById('logWorkoutBtn').disabled =
+    checkedCount < SETS_PER_WORKOUT || !currentExercise;
+}
+
+function logWorkout() {
+  document.getElementById('logWorkoutBtn').disabled = true;
+
+  state.completedWorkouts.push({
+    date: localDateStr(),
+    exercise: currentExercise,
+    clusters: CLUSTERS_PER_WORKOUT,
+    totalSwings: lastTally.swings,
+    totalAssistanceReps: lastTally.reps,
+    kettlebellWeight: state.kettlebellWeight,
+    unit: state.unit,
+  });
+
+  saveState();
+  initWorkout();
+  showScreen('calendar');
+}
+
+/* ── Calendar ── */
+const MONTH_NAMES = [
+  'January','February','March','April','May','June',
+  'July','August','September','October','November','December'
+];
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+function calNavPrev() {
+  calViewMonth--;
+  if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+  renderCalendar();
+}
+
+function calNavNext() {
+  calViewMonth++;
+  if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const workouts = state.completedWorkouts;
+  let totalSwings = 0, pressDays = 0, chinDays = 0;
+  for (let i = 0; i < workouts.length; i++) {
+    totalSwings += workouts[i].totalSwings;
+    if (workouts[i].exercise === 'press') pressDays++;
+    else if (workouts[i].exercise === 'chin') chinDays++;
+  }
+
+  document.getElementById('statWorkouts').textContent = workouts.length;
+  document.getElementById('statSwings').textContent = totalSwings.toLocaleString();
+  document.getElementById('statPresses').textContent = pressDays;
+  document.getElementById('statChins').textContent = chinDays;
+
+  document.getElementById('calMonthLabel').textContent =
+    MONTH_NAMES[calViewMonth] + ' ' + calViewYear;
+
+  const grid = document.getElementById('calendarGrid');
+  grid.innerHTML = '';
+
+  DOW.forEach(d => {
+    const cell = document.createElement('div');
+    cell.className = 'calendar-dow';
+    cell.textContent = d;
+    grid.appendChild(cell);
+  });
+
+  const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+  const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+  const todayStr = localDateStr();
+
+  const workoutsByDate = {};
+  workouts.forEach(w => {
+    if (!workoutsByDate[w.date]) workoutsByDate[w.date] = [];
+    workoutsByDate[w.date].push(w);
+  });
+
+  for (let i = 0; i < firstDay; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'calendar-cell empty';
+    grid.appendChild(cell);
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const cell = document.createElement('div');
+    const dateStr = localDateStr(new Date(calViewYear, calViewMonth, d));
+    cell.className = 'calendar-cell';
+    if (dateStr === todayStr) cell.classList.add('today');
+
+    cell.textContent = d;
+
+    const dayWorkouts = workoutsByDate[dateStr];
+    if (dayWorkouts && dayWorkouts.length > 0) {
+      cell.classList.add('has-workout');
+      dayWorkouts.forEach(w => {
+        const dot = document.createElement('div');
+        dot.className = 'calendar-dot ' + EXERCISES[w.exercise].dotClass;
+        cell.appendChild(dot);
+      });
+      cell.onclick = () => showCalendarDetail(dateStr, dayWorkouts);
+    }
+
+    grid.appendChild(cell);
+  }
+
+  document.getElementById('calendarDetail').className = 'calendar-detail';
+  document.getElementById('calendarDetail').innerHTML = '';
+}
+
+function showCalendarDetail(dateStr, workouts) {
+  const detail = document.getElementById('calendarDetail');
+  const d = new Date(dateStr + 'T12:00:00');
+  const formatted = d.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+  detail.innerHTML = '';
+  const dateDiv = document.createElement('div');
+  dateDiv.className = 'detail-date';
+  dateDiv.textContent = formatted;
+  detail.appendChild(dateDiv);
+
+  workouts.forEach((w, i) => {
+    const ex = EXERCISES[w.exercise] || { label: w.exercise, labelClass: '' };
+    const exDiv = document.createElement('div');
+    exDiv.className = 'detail-exercise ' + ex.labelClass;
+    exDiv.textContent = ex.label;
+    detail.appendChild(exDiv);
+
+    const weightStr = w.kettlebellWeight ? ' · ' + w.kettlebellWeight + ' ' + (w.unit || 'lbs') : '';
+    const statDiv = document.createElement('div');
+    statDiv.className = 'detail-stat';
+    statDiv.textContent = w.totalSwings + ' swings · ' + w.totalAssistanceReps + ' ' + ex.label.toLowerCase() + ' reps' + weightStr;
+    detail.appendChild(statDiv);
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-sm delete-btn';
+    delBtn.textContent = 'Delete';
+    delBtn.onclick = () => deleteWorkout(dateStr, i);
+    detail.appendChild(delBtn);
+  });
+
+  detail.className = 'calendar-detail visible';
+}
+
+function deleteWorkout(dateStr, indexInDay) {
+  if (!confirm('Delete this workout entry?')) return;
+  let count = 0;
+  const idx = state.completedWorkouts.findIndex((w, i) => {
+    if (w.date === dateStr) {
+      if (count === indexInDay) return true;
+      count++;
+    }
+    return false;
+  });
+  if (idx !== -1) {
+    state.completedWorkouts.splice(idx, 1);
+    saveState();
+    renderCalendar();
+  }
+}
+
+/* ── Settings ── */
+function populateSettings() {
+  document.getElementById('settingsWeight').value = state.kettlebellWeight;
+  document.getElementById('settingsUnit').value = state.unit;
+}
+
+function updateWeight() {
+  const w = parseInt(document.getElementById('settingsWeight').value);
+  if (w && w > 0) {
+    state.kettlebellWeight = w;
+    saveState();
+  }
+}
+
+function updateUnit() {
+  state.unit = document.getElementById('settingsUnit').value;
+  saveState();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'kettlebell-data.json';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function (e) {
+    try {
+      const imported = JSON.parse(e.target.result);
+      if (!imported.completedWorkouts || !Array.isArray(imported.completedWorkouts)) {
+        alert('Invalid data file.');
+        return;
+      }
+      const valid = imported.completedWorkouts.every(w =>
+        w && typeof w === 'object' &&
+        typeof w.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.date) &&
+        (w.exercise === 'press' || w.exercise === 'chin') &&
+        typeof w.totalSwings === 'number' &&
+        typeof w.totalAssistanceReps === 'number'
+      );
+      if (!valid) {
+        alert('Data file contains malformed workout entries.');
+        return;
+      }
+      if (!confirm('This will replace all current data. Continue?')) return;
+      state = { ...freshDefaults(), ...imported };
+      saveState();
+      showScreen('settings');
+    } catch (err) {
+      alert('Could not read file.');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function resetData() {
+  if (!confirm('Delete all workout data? This cannot be undone.')) return;
+  if (!confirm('Are you sure?')) return;
+  localStorage.removeItem('kettlebell_state');
+  state = freshDefaults();
+  document.getElementById('mainNav').style.display = 'none';
+  showScreen('setup');
+}
+
+/* ── Init ── */
+loadState();
+if (state.setup) {
+  document.getElementById('mainNav').style.display = 'flex';
+  document.getElementById('setupScreen').classList.remove('active');
+  showScreen('workout');
+  initWorkout();
+}
+</script>
+</body>
+</html>
