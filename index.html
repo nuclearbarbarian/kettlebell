@@ -1046,7 +1046,7 @@ function updateTally() {
   document.getElementById('tallyClusters').textContent = completedClusters;
 
   document.getElementById('logWorkoutBtn').disabled =
-    checkedCount < SETS_PER_WORKOUT || !currentExercise;
+    checkedCount === 0 || !currentExercise;
 }
 
 function logWorkout() {
